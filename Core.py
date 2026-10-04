@@ -90,64 +90,105 @@ def run(scene,speed=1, gizmos=False, scriptRefreshRate=None,tick=1/60, Render=Tr
     else:
         start_async_loop(MaxTime=MaxTime)
 
-def run_max_speed(scene, scriptRefreshRate=None, tick=1 / 60, Render=True, ForceRenderInitialize=True,
-                  gravity=Vector3(0, -9.8, 0), physics_epochs=0, MaxTime=None):
+def run_max_speed(
+    scene,
+    scriptRefreshRate=None,
+    tick=1 / 60,
+    Render=True,
+    ForceRenderInitialize=True,
+    gravity=Vector3(0, -9.8, 0),
+    physics_epochs=10,
+    MaxTime=None
+):
     Exit = [False]
+
     if not Render:
         ForceRenderInitialize = False
+
+    # Convert refresh time to number of simulation steps
     if scriptRefreshRate is None:
-        scriptRefreshRate = 2
+        script_refresh_steps = 2
     else:
-        scriptRefreshRate = scriptRefreshRate / tick
+        script_refresh_steps = max(1, round(scriptRefreshRate / tick))
 
     if not isinstance(scene, list):
         scene = [scene]
 
-    world = World(Exit[0], scene, GameObject(), gravity, tick, 1, physics_epochs)
+    world = World(
+        Exit[0],
+        scene,
+        GameObject(),
+        gravity,
+        tick,
+        1,
+        physics_epochs
+    )
 
     def main_logic(Initialize, MaxTime=None):
         steps = 0
-        startedTime = time.perf_counter()
-        while not Initialize[0]:
+
+        # Wait until renderer is initialized
+        while not Initialize[0] and not Exit[0]:
             time.sleep(0.001)
+
+        if Exit[0]:
+            return
+
         world.Start()
+
+        started_time = time.perf_counter()
+
         while not Exit[0]:
             steps += 1
             simulated_time = steps * world.tick
 
             if MaxTime is not None and simulated_time >= MaxTime:
-                print(f"Stopping simulation: reached MaxTime ({MaxTime})")
-                print(f"simulated time escaped: {simulated_time}")
-                realTime = time.perf_counter() - startedTime
-                print(f"real time escaped: {realTime}")
-                print(f"average speed: {simulated_time/realTime}")
-                world.Exit()
-                exit()
+                real_time = time.perf_counter() - started_time
 
-            if steps % scriptRefreshRate == 0:
+                print(f"Stopping simulation: reached MaxTime ({MaxTime})")
+                print(f"simulated time elapsed: {simulated_time}")
+                print(f"real time elapsed: {real_time}")
+
+                if real_time > 0:
+                    print(f"average speed: {simulated_time / real_time}x")
+
+                world.Exit()
+                Exit[0] = True
+                return
+
+            if steps % script_refresh_steps == 0:
                 world.update(True)
             else:
-                # Update simulation
                 world.update()
-        if Exit[0]:
-            exit()
 
-    def start_async_loop(Initialize=[True], MaxTime=None):
+    def start_loop(Initialize=None, MaxTime=None):
+        if Initialize is None:
+            Initialize = [True]
+
         main_logic(Initialize, MaxTime)
 
     if Render:
         if ForceRenderInitialize:
             Initialize = [False]
 
-            logic_thread = threading.Thread(target=start_async_loop, daemon=True, args=([Initialize], MaxTime))
-            logic_thread.start()
-            # Start rendering in main thread
-            render.run_renderer(world, Initialize, Exit)
-        else:
-            logic_thread = threading.Thread(target=start_async_loop, daemon=True, args=(MaxTime))
+            logic_thread = threading.Thread(
+                target=start_loop,
+                daemon=True,
+                args=(Initialize, MaxTime)
+            )
             logic_thread.start()
 
-            # Start rendering in main thread
+            render.run_renderer(world, Initialize, Exit)
+
+        else:
+            logic_thread = threading.Thread(
+                target=start_loop,
+                daemon=True,
+                args=([True], MaxTime)
+            )
+            logic_thread.start()
+
             render.run_renderer(world)
+
     else:
-        start_async_loop(MaxTime=MaxTime)
+        start_loop([True], MaxTime)
