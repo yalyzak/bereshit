@@ -3,16 +3,21 @@ import keyboard
 
 
 class Servo(Component):
-    def __init__(self, mount, axis, max_rotation=90, min_rotation=-90, speed=10, torque=10, max_speed=60):
+    def __init__(self, mount, axis, max_rotation=90, min_rotation=-90, speed=60, torque=0.1, max_speed=30, bias=0, board_address=None, servo_number=None, direction=1):
         super(Servo, self).__init__()
         self._servo = None
         self._mount = mount
+        self._board_address = board_address
+        self._servo_number = servo_number
         self._axis = axis
         self._max_r = max_rotation
         self._min_r = min_rotation
         self._speed = speed
         self._torque = torque
         self._max_speed = max_speed
+        self._bias = bias
+        self._direction = direction
+
 
     def attach(self, parent):
         self._servo = parent
@@ -20,19 +25,38 @@ class Servo(Component):
 
         self._servo.add_component(
             HingeJoint(self._mount, self._axis),
-            ServoController(self._mount, max_rotation=self._max_r, min_rotation=self._min_r, input_speed=self._speed, max_speed=self._max_speed, max_torque=self._torque))
+            ServoController(self._mount, max_rotation=self._max_r, min_rotation=self._min_r, input_speed=self._speed, max_speed=self._max_speed, max_torque=self._torque, direction=self._direction))
 
         return "Servo"
 
+    def getBias(self):
+        return self._bias
+
+    def getBoardAddress(self):
+        return self._board_address
+
+    def getServoNumber(self):
+        return self._servo_number
+
+
 
 class ServoController(Component):
+
     def get_target_angle(self):
         return self._target_angle
 
-    def __init__(self, other, max_rotation=90, min_rotation=-90, max_speed=1, input_speed=60, max_torque=1):
-        super(ServoController, self).__init__()
-        self._target_angle = 0.0
+    def get_target_angle2(self):
+        return self._target_angle2
 
+    def get_current_angle(self):
+        return self._current_angle
+
+    def __init__(self, other, max_rotation=90, min_rotation=-90, max_speed=1, input_speed=60, max_torque=1, direction=1):
+        super(ServoController, self).__init__()
+
+        self._target_angle = 0.0
+        self._target_angle2 = 0.0
+        self._current_angle = 0.0
         self.max_speed = max_speed
         self.input_speed = input_speed
         self.max_torque = max_torque
@@ -41,6 +65,10 @@ class ServoController(Component):
         self.max_rotation = max_rotation
         self.min_rotation = min_rotation
         self.other = other
+        self._direction = direction
+
+    def get_direction(self):
+        return self._direction
 
     def attach(self, parent):
         self.rb = parent.Rigidbody
@@ -51,20 +79,28 @@ class ServoController(Component):
     def move(self, input_value, dt):
         joint = self.parent.HingeJoint
         self._axis = joint.axis_world.normalized()
-
-        self._target_angle += input_value * self.input_speed * dt
+        self._target_angle += input_value * self.input_speed * dt * self._direction
         self._target_angle = max(
             min(self._target_angle, self.max_rotation),
             self.min_rotation
         )
+        self._target_angle2 += input_value * self.input_speed * dt * self.get_direction()
+        self._target_angle2 = max(
+            min(self._target_angle2, self.max_rotation),
+            self.min_rotation
+        )
+
 
     def fix(self, dt):
         axis = self.parent.HingeJoint.axis_world.normalized()
 
         relative_q = self.other.transform.quaternion.conjugate() * self.parent.transform.quaternion
         current_angle = relative_q.to_euler().dot(axis)
+        self._current_angle = current_angle
 
-        error = self._target_angle - current_angle
+        physical_target = self._target_angle * self._direction
+
+        error = physical_target - current_angle
         error = (error + 180) % 360 - 180
 
         angular_velocity = self.rb.angular_velocity.dot(axis)
