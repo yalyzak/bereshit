@@ -24,12 +24,17 @@ From inside the `bereshit` directory, run:
 
 ```bash
 git clone https://github.com/yalyzak/bereshitCore.git
-cd bereshitCore
 ```
 
 ### 3. Install the dependencies
 ```bash
-python -m pip install -r bereshitCore/requirements.txt
+python -m pip install -r requirements.txt
+```
+
+### 4. compile with cmake
+
+```bash
+for /f "delims=" %i in ('python -m pybind11 --cmakedir') do cmake -S bereshitCore -B bereshitCore/build_python -DBUILD_PYTHON=ON "-Dpybind11_DIR=%i" && cmake --build bereshitCore/build_python --config Release
 ```
 
 ## Quick Start
