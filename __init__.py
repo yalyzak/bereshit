@@ -4,13 +4,14 @@ from .Camera import Camera
 from .MeshRander import MeshRander
 from .render import BereshitRenderer as Render
 from .render import Text as Text
-from bereshitCore import Vector3
-from bereshitCore import Quaternion
-from bereshitCore import BoxCollider
-from bereshitCore import Rigidbody
-from bereshitCore import FixedJoint
-from bereshitCore import HingeJoint
-from bereshitCore import World
+from .bereshitCore import Vector3
+from .bereshitCore import Quaternion
+from .bereshitCore import BoxCollider
+from .bereshitCore import Rigidbody
+from .bereshitCore import FixedJoint
+from .bereshitCore import HingeJoint
+from .bereshitCore import World
+
 
 
 

@@ -5,7 +5,7 @@ import time
 
 from bereshit import render
 
-from bereshitCore import GameObject, Vector3, World
+from .bereshitCore import GameObject, Vector3, World
 
 
 # import old_render as render
