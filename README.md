@@ -11,12 +11,25 @@
 - Camera and rendering utilities (`Camera`, `MeshRander`, `render`)
 - Raycasting and collision detection (`Raycast`, `Collision`)
 
-## Installation
-
-Install the required dependencies listed in `requirements.txt`:
+### 1. Clone the main repository
 
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/yalyzak/bereshit.git
+cd bereshit
+```
+
+### 2. Clone the C++ core
+
+From inside the `bereshit` directory, run:
+
+```bash
+git clone https://github.com/yalyzak/bereshitCore.git
+cd bereshitCore
+```
+
+### 3. Install the dependencies
+```bash
+python -m pip install -r bereshitCore/requirements.txt
 ```
 
 ## Quick Start

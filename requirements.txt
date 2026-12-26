@@ -8,3 +8,4 @@ trimesh
 numba
 keyboard
 mouse
+-r bereshitCore/requirements.txt
