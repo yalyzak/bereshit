@@ -3,7 +3,7 @@ from bereshit.addons.essentials import FPS_cam, CamController
 from bereshit.bereshitCore import Vector3, BoxCollider, Rigidbody
 
 cam = GameObject(
-    position=Vector3(0, 5, -8)
+    position=Vector3(0, 2, -4)
 ).add_component(Camera(shading="material preview"), CamController(), FPS_cam())
 
 floor = GameObject(
@@ -28,7 +28,7 @@ def create_stack(x, z, count, gap=0.1):
 
 
 # create_stack(-4, 0, 4)
-create_stack(0, 0, 5)
+create_stack(0, 0, 1)
 # create_stack(4, 0, 20)
 
-Core.run(objects, tick=1/12000, physics_epochs=100)
+Core.run_max_speed(objects, tick=1/120, physics_epochs=20)
