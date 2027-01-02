@@ -28,7 +28,7 @@ def create_stack(x, z, count, gap=0.1):
 
 
 # create_stack(-4, 0, 4)
-create_stack(0, 0, 1)
+create_stack(0, 0, 4)
 # create_stack(4, 0, 20)
 
-Core.run_max_speed(objects, tick=1/120, physics_epochs=20)
+Core.run(objects, tick=1/6000)

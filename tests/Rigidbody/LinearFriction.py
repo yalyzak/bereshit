@@ -79,7 +79,7 @@ class Debug(Component):
         self.last_velocity = velocity
 
 
-mu = 0.5
+mu = 0.6
 mass = 2
 v0 = 10
 
@@ -108,7 +108,7 @@ obj = GameObject(
 )
 
 floor = GameObject(
-    size=Vector3(100, 1, 100),
+    size=Vector3(1000, 1, 1000),
     position=Vector3(0, -1, 0)
 ).add_component(
     BoxCollider(),
@@ -119,9 +119,9 @@ floor = GameObject(
     )
 )
 
-Core.run(
-    [cam, floor, obj],
-    tick=1 / 60,
-    speed=1,
-    Render=True
+Core.run_max_speed(
+    [floor, obj],
+    tick=1 / 120,
+    Render=False,
+    MaxTime=30
 )

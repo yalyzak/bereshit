@@ -15,8 +15,8 @@ class Debug(Component):
         self.w0 = w0
         self.g = 9.8
 
-        self.inertia = mass * (size.x**2 + size.z**2) / 12
-        self.radius = math.sqrt(size.x**2 + size.z**2) / 2
+        self.inertia = mass * (size.x ** 2 + size.z ** 2) / 12
+        self.radius = math.sqrt(size.x ** 2 + size.z ** 2) / 2
 
         self.expected_torque = mu * mass * self.g * self.radius
         self.expected_alpha = self.expected_torque / self.inertia
@@ -71,7 +71,7 @@ class Debug(Component):
             )
 
             measured_mu = average_torque / (
-                self.mass * self.g * self.radius
+                    self.mass * self.g * self.radius
             )
 
             error = abs(measured_mu - self.mu) / self.mu * 100
@@ -94,7 +94,7 @@ class Debug(Component):
         self.last_velocity = velocity
 
 
-mu = 0.5
+mu = 0.6
 mass = 2
 w0 = 30
 size = Vector3(1, 1, 1)
@@ -125,7 +125,7 @@ obj = GameObject(
 )
 
 floor = GameObject(
-    size=Vector3(100, 1, 100),
+    size=Vector3(1000, 1, 1000),
     position=Vector3(0, -1, 0)
 ).add_component(
     BoxCollider(),
@@ -136,9 +136,9 @@ floor = GameObject(
     )
 )
 
-Core.run(
-    [cam, floor, obj],
+Core.run_max_speed(
+    [floor, obj],
     tick=1 / 60,
-    speed=1,
-    Render=True
+    Render=False,
+    MaxTime=30
 )
