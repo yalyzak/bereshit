@@ -11,7 +11,7 @@ from .bereshitCore import GameObject, Vector3, World
 # import old_render as render
 
 
-def run(scene,speed=1, gizmos=False, scriptRefreshRate=None,tick=1/60, Render=True, ForceRenderInitialize=True, gravity=Vector3(0,-9.8,0), physics_epochs=10, scale=1, MaxTime=None):
+def run(scene,speed=1, gizmos=False, scriptRefreshRate=None,tick=1/120, Render=True, ForceRenderInitialize=True, gravity=Vector3(0,-9.8,0), physics_epochs=10, scale=1, MaxTime=None):
     Exit = [False]
     if not Render:
         ForceRenderInitialize = False
@@ -150,7 +150,7 @@ def run_max_speed(
                 print(f"real time elapsed: {real_time}")
 
                 if real_time > 0:
-                    print(f"average speed: {simulated_time / real_time}x")
+                    print(f"average speed: {simulated_time / real_time}")
 
                 world.Exit()
                 Exit[0] = True
